@@ -33,11 +33,19 @@ def test_capability_summary_shape_and_digest_universality():
     # can_digest_issues is optional-by-design: present exactly when some
     # backend's reader cannot import here (e.g. the nsight PRI wheel is an
     # optional extra, so CI runners without it get a diagnostic, not silence).
-    assert {"host", "can_digest", "can_capture_here"} <= set(summ)
-    assert set(summ) <= {"host", "can_digest", "can_capture_here", "can_digest_issues"}
+    required = {
+        "server_version",
+        "python_version",
+        "mcp_sdk_version",
+        "host",
+        "can_digest",
+        "can_capture_here",
+    }
+    assert required <= set(summ)
+    assert set(summ) <= required | {"can_digest_issues"}
     digest_backends = {d["backend"] for d in summ["can_digest"]}
     # Every pure-Python backend is digestable here regardless of local hardware.
-    assert {"nsight_csv", "rocm", "metal"} <= digest_backends
+    assert {"nsight_csv", "rocm", "metal", "cprofile"} <= digest_backends
     # The two views never disagree: a backend is flagged iff it is not readable.
     flagged = {i["backend"] for i in summ.get("can_digest_issues", [])}
     assert flagged.isdisjoint(digest_backends)

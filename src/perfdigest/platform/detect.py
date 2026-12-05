@@ -30,6 +30,7 @@ PROFILER_TOOLS: dict[str, str] = {
     "cmake_profile": "cmake",  # configure profiling is built into cmake >= 3.18
     "cargo_diag": "cargo",  # BuildDigest: --message-format=json is a cargo flag
     "git_numstat": "git",  # RepoState: `git diff --numstat -M` is the capture
+    "cprofile": "python" if sys.platform == "win32" else "python3",  # Python stdlib cProfile
 }
 
 

@@ -16,9 +16,26 @@ uvx perfdigest-mcp            # run on demand from PyPI (recommended)
 uv tool install "perfdigest-mcp[nvidia]"   # adds NVIDIA's native binary reader (Linux/Windows)
 ```
 
-Backends whose readers are pure Python (AMD rocprof CSV, Linux perf, Metal JSON,
-and the NVIDIA **CSV** path) need no extra — they work everywhere, so a Mac can
-digest an NVIDIA report captured on a CI/remote GPU runner.
+Backends whose readers are pure Python (AMD rocprof CSV, Linux perf, Python
+cProfile/pstats, Metal JSON, and the NVIDIA **CSV** path) need no extra — they
+work everywhere, so a Mac can digest an NVIDIA report captured on a CI/remote
+GPU runner.
+
+## Verify installation (local health checkup)
+
+> **Note:** `--version` and `doctor [--json]` are available on `main` (source
+> checkouts and upcoming releases). They are not present in the published
+> `1.3.0` PyPI package, where extra CLI arguments are ignored and the stdio MCP
+> server starts instead.
+
+Before wiring up a client, you can verify the installed engine without opening
+an MCP session (fast, zero-network):
+
+```bash
+perfdigest-mcp --version
+perfdigest-mcp doctor
+perfdigest-mcp doctor --json    # machine-readable perfdigest.doctor.v1 payload
+```
 
 ## Claude Code
 

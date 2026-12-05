@@ -16,9 +16,15 @@ from __future__ import annotations
 from perfdigest.adapters import registry
 from perfdigest.core.backend import Backend, CapabilityReport
 from perfdigest.platform.detect import PlatformInfo, detect
+from perfdigest.platform.runtime import runtime_versions
 
 
-def capture_report(backend: Backend, info: PlatformInfo | None = None) -> CapabilityReport:
+def capture_report(
+    backend: Backend,
+    info: PlatformInfo | None = None,
+    *,
+    offline: bool = False,
+) -> CapabilityReport:
     """Whether ``backend`` can *capture* on this host, with a clear reason."""
     info = info or detect()
 
@@ -34,7 +40,8 @@ def capture_report(backend: Backend, info: PlatformInfo | None = None) -> Capabi
             tool=None,
         )
 
-    report = backend.probe()
+    probe_fn = backend.offline_probe if (offline and backend.offline_probe is not None) else backend.probe
+    report = probe_fn()
 
     # WSL nuance: hardware PMU counters are typically unavailable under WSL2.
     if backend.name == "linux_perf" and info.is_wsl and report.available:
@@ -93,7 +100,11 @@ def capability_summary(info: PlatformInfo | None = None) -> dict:
                 "notes": list(report.notes),
             }
         )
+    versions = runtime_versions()
     summary = {
+        "server_version": versions["server_version"],
+        "python_version": versions["python_version"],
+        "mcp_sdk_version": versions["mcp_sdk_version"],
         "host": info.to_dict(),
         "can_digest": digest,  # tier-1, universal
         "can_capture_here": capture,  # tier-2, gated

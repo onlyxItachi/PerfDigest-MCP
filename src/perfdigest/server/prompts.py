@@ -14,7 +14,7 @@ from perfdigest.server.app import mcp
 _HEADER = """\
 You have perfdigest: token-efficient access to the development loop's report
 artifacts across four feedback channels — performance profilers (NVIDIA, AMD
-HIP, CPU perf, Apple Metal, torch/Chrome traces), build tools (ptxas codegen,
+HIP, CPU perf, Python cProfile, Apple Metal, torch/Chrome traces), build tools (ptxas codegen,
 clang -ftime-trace, cmake configure profiles, ninja logs, cargo diagnostics,
 criterion benchmarks), CI run logs (GitHub Actions), and repo change state
 (git numstat). It is a translator, not a judge — it returns clean numbers;

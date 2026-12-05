@@ -44,6 +44,7 @@ composition.)
 | Perf | `nsight_csv` | `ncu-csv` | gpu_kernel | (export of `ncu`) | ✅ pure Python |
 | Perf | `rocm` | `rocprof-csv` | gpu_kernel | AMD `rocprof` (Linux/Windows) | ✅ pure Python |
 | Perf | `linux_perf` | `perf-stat-json`, `perf-report` | cpu_function | Linux `perf` | ✅ pure Python |
+| Perf | `cprofile` | `cprofile`, `pstats`, `cprofile-prof`, `cprofile-txt` | cpu_function | `python -m cProfile -o report.prof` / `pstats` text | ✅ pure Python (safe marshal subset) |
 | Perf | `metal` | `metal-trace` | gpu_pass | Apple `xctrace` (macOS) | ✅ pure Python |
 | Perf | `chrome_trace` | `torch-trace`, `chrome-trace` | framework_op + gpu_kernel | `torch.profiler` → `export_chrome_trace()` | ✅ pure Python |
 | Build | `ptxas` | `ptxas-verbose` | kernel_codegen | `nvcc -Xptxas -v` (**no GPU needed**) | ✅ pure Python |
@@ -101,13 +102,32 @@ repeated digests of the same report cost no re-parse.
 
 Tier 2 — capture advisory (platform-verified):
 
-- `platform_capabilities()` → machine identity + `can_digest` (universal) vs
+- `platform_capabilities()` → server/Python/MCP SDK versions + machine identity + `can_digest` (universal) vs
   `can_capture_here` (gated)
 - `suggest_profile_command(backend, target)` → the correct, platform-aware
   invocation, or a refusal that redirects to the tier-1 path
 
 `format` is **mandatory** — the agent passes what it produced; a path says *where*
 a file is, not *what* format it is.
+
+## CLI utility commands
+
+Invoking `perfdigest-mcp` (or `perfdigest`) with no arguments starts the stdio
+MCP server. Two local, zero-network utility commands are built in on `main`
+(source checkouts and upcoming releases; not present in published `1.3.0`,
+where extra arguments were ignored):
+
+```bash
+perfdigest-mcp --version        # print perfdigest-mcp <version> and exit 0
+perfdigest-mcp doctor           # concise human-readable engine & backend checkup
+perfdigest-mcp doctor --json    # single JSON object (schema perfdigest.doctor.v1)
+```
+
+`doctor` never hits the network (skips live `gh auth status` checks) and exits
+`0` when the core MCP runtime and backend registry are healthy, or non-zero if
+core runtime/registry checks fail. Its `version`, `python_version`, and
+`mcp_sdk_version` fields share the exact same source of truth as the
+`platform_capabilities()` MCP tool.
 
 ## Install & connect
 
