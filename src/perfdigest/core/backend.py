@@ -66,6 +66,11 @@ class Backend:
         report_is_directory: the report_ref is a directory TREE, not a file
             (criterion's ``target/criterion``); resolution returns the directory
             as-is and ``suffixes`` becomes irrelevant.
+        warnings: optional backend-level caveats surfaced additively on digests,
+            summaries, and comparisons when non-empty (e.g. instrumentation
+            overhead for deterministic profilers).
+        offline_probe: optional zero-network probe used by ``doctor`` when a
+            backend's normal ``probe()`` may perform network I/O (e.g. ``gha_log``).
     """
 
     name: str
@@ -83,6 +88,8 @@ class Backend:
     capture_command: Callable[[str, "PlatformInfo"], str] | None = None
     known_terms: tuple[str, ...] = field(default=())
     report_is_directory: bool = False
+    warnings: tuple[str, ...] = ()
+    offline_probe: Callable[[], CapabilityReport] | None = None
 
     def __post_init__(self):
         # known_terms defaults to the mapping's standard terms + duration.

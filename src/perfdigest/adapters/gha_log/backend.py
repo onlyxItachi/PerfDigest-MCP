@@ -112,6 +112,22 @@ def _probe() -> CapabilityReport:
     return _auth_probe(exe)
 
 
+def _offline_probe() -> CapabilityReport:
+    """Zero-network capture check for ``perfdigest-mcp doctor``."""
+    info = detect()
+    exe = info.profilers_on_path.get("gha_log")
+    if not exe:
+        return CapabilityReport(False, "gh (GitHub CLI) not found on PATH", None)
+    return CapabilityReport(
+        False,
+        "gh present on PATH (auth status check skipped in offline doctor mode; "
+        "run `gh auth status` to verify capture auth). Digesting an already-saved "
+        ".gha.log never needs authentication.",
+        exe,
+        notes=("Offline checkup skips network `gh auth status`.",),
+    )
+
+
 def _capture_command(target: str, info: PlatformInfo) -> str:
     # `target` is the run-id (or 'owner/repo#run-id' style reference the agent
     # already has); the log always goes to a FILE, never to stdout in-context.
@@ -134,5 +150,6 @@ registry.register(
         probe=_probe,
         reader_available=lambda: True,  # pure Python
         capture_command=_capture_command,
+        offline_probe=_offline_probe,
     )
 )

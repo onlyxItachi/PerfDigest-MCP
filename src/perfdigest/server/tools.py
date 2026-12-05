@@ -139,6 +139,8 @@ def get_metrics(
     hint = _vocabulary_hint(backend, requested)
     if hint:
         digest["unknown_metrics"] = hint
+    if backend.warnings:
+        digest["warnings"] = list(backend.warnings)
     return digest
 
 
@@ -154,7 +156,7 @@ def expand(report_ref: str, format: str, kernel: str, section: str) -> dict:
     backend, path = _resolve(report_ref, format)
     target = _find_unit(_units(backend, path), kernel)
     raw = backend.raw_metrics(path, target.index, section)
-    return {
+    result = {
         "kernel": target.name,
         "index": target.index,
         "domain": target.domain,
@@ -163,6 +165,9 @@ def expand(report_ref: str, format: str, kernel: str, section: str) -> dict:
         "raw_ref": path,
         "metrics": raw,
     }
+    if backend.warnings:
+        result["warnings"] = list(backend.warnings)
+    return result
 
 
 @mcp.tool()
@@ -188,6 +193,8 @@ def summarize_report(
     hint = _vocabulary_hint(backend, requested)
     if hint:
         summary["unknown_metrics"] = hint
+    if backend.warnings:
+        summary["warnings"] = list(backend.warnings)
     return summary
 
 
@@ -220,6 +227,8 @@ def compare_metrics(
     hint = _vocabulary_hint(backend, requested)
     if hint:
         comparison["unknown_metrics"] = hint
+    if backend.warnings:
+        comparison["warnings"] = list(backend.warnings)
     return comparison
 
 
